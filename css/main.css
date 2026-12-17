@@ -68,14 +68,12 @@ body{
 }
 
 .header {
-  font-size: 16px;
+  font-size: 18px;
   line-height: 0.8em;
   position: fixed;
   display: flex;
   justify-content: space-between;
   width: calc(100vw - 40px);
-
-  border-block-end: 1px solid black;
 
   -webkit-user-select: none; /* Safari */        
   -moz-user-select: none; /* Firefox */
@@ -86,7 +84,7 @@ body{
 .header .left,
 .header a,
 .header_mobile a {
-  color: #ff0000;
+  color: #000;
 }
 
 .header a{
@@ -316,6 +314,9 @@ html:has(#zoom[open]) {
   }
 }
 @media (max-width: 769px) {
+  .descript {
+    margin-top: calc(1em + 6px);
+  }
   .header{
     font-size: 16px;
   }
@@ -332,8 +333,6 @@ html:has(#zoom[open]) {
     text-align: right;
 
     width: calc(100vw - 40px);
-
-    border-block-end: 1px solid black;
 
     -webkit-user-select: none; /* Safari */        
     -moz-user-select: none; /* Firefox */
