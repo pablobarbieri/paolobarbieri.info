@@ -1,16 +1,19 @@
-@font-face{
-  font-family: Beatrice;
-  src: url('Beatrice_Regular.otf');
+@font-face {
+  font-family: "AUTHENTIC Sans";
+  src: url("AUTHENTIC-Sans.woff2") format("woff2"),
+       url("AUTHENTIC-Sans.woff") format("woff");
   font-style: normal;
+  font-weight: 400;
+  font-display: swap;
 }
 
-@font-face{
-  font-family: Beatrice;
-  src: url('Beatrice_Regular_Italic.otf');
-  font-style: italic;
+html, body {
+  font-family: "AUTHENTIC Sans", sans-serif;
 }
 
-*{font-family: Beatrice;}
+h1, h2, h3, h4, h5, h6, button, input, select, textarea {
+  font-family: inherit;
+}
 
 body{
 
