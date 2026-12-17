@@ -80,27 +80,36 @@ I love aligning objects, but fortunately, chance always seems to get there first
 </dialog>
 <!--SCRIPT-->
 <script>
-    function getRandom(min, max) {
-      return Math.round(Math.random() * (max - min) + min);
-    }
     function fillGallery() {
-        $('#gallery').empty();
-        var allImages = "";
-        const usedNumbers = [];
-        const gif = [1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24];
-        for (var i = 0; i < 90; i++) {
-        //SOSTITUIRE IL 2° NUMERO TRA PARENTESI
-        //ES. SE LE IMMAGINI SONO 60: getRandom(1,230)
-          var number = getRandom(1,230);
-          if (usedNumbers.includes(number)) {
-            i--;
-            continue;
-          }
-          usedNumbers.push(number);
-          const extension = gif.includes(number) ? 'gif' : 'png';
-          allImages += '<button type="button" aria-haspopup="dialog" aria-label="Enlarge image ' + (i+1) + '"><img src="img/' + number + '.' + extension + '" alt=""></button>';
+      const gallery = document.getElementById('gallery');
+      const pool = Array.from({ length: 230 }, (_, i) => i + 1);
+      const missing = new Set([221, 222, 223, 225, 226, 227, 228, 229, 230]);
+      const available = pool.filter(id => !missing.has(id));
+      gallery.replaceChildren();
+
+      function loadNext(img) {
+        if (!img.isConnected) return;
+        if (!available.length) {
+          img.parentElement.remove();
+          return;
         }
-        $('#gallery').append(allImages);
+        const index = Math.floor(Math.random() * available.length);
+        const [id] = available.splice(index, 1);
+        img.src = 'img/' + id + (id <= 24 ? '.gif' : '.png');
+      }
+
+      for (let i = 1; i <= 90; i++) {
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.setAttribute('aria-haspopup', 'dialog');
+        button.setAttribute('aria-label', 'Enlarge image ' + i);
+        const img = new Image();
+        img.alt = '';
+        img.onerror = () => loadNext(img);
+        button.append(img);
+        gallery.append(button);
+        loadNext(img);
+      }
     }
 </script>
 <script src="js/zoom.js"></script>
