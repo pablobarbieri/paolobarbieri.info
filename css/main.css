@@ -118,8 +118,10 @@ body{
   user-select: none; /* Standard */
 }
 
-.noHighlight {
-  color: rgb(190,190,190)!important;
+@media (min-width: 770px) {
+  .descript {
+    font-size: 36px;
+  }
 }
 
 .credits {
@@ -128,14 +130,6 @@ body{
 }
 
 .credits a:hover {
-  color: rgb(255,0,0);
-}
-
-.red {
-  text-decoration: underline;
-}
-
-.highlight {
   color: rgb(255,0,0);
 }
 

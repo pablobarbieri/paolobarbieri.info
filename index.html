@@ -4,7 +4,7 @@
 <meta http-equiv="Content-Type" content="text/html" charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="stylesheet" href="https://www.w3schools.com/w3css/4/w3.css">
-<link rel="stylesheet" href="css/main.css">
+<link rel="stylesheet" href="css/main.css?v=biography36">
 <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
 <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
 <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png">
@@ -61,7 +61,7 @@
 
 
 
-<div id="description_box" onmouseover="highlightOn()" onmouseout="highlightOff()">
+<div id="description_box">
 <p class="descript">I am a Visual Designer and Idea Producer.
 I love aligning objects, but fortunately, chance always seems to get there first! Over the years, I have taught at several design schools and institutions, including CFP Bauer, IED Milan, Scuola Mohole and ITS Machina Lonati. My work has been selected and recognised in different contexts, including the ADI Design Index, Best Dutch Books, Autori di Immagini, Print Club Torino and 3×3 New York. I studied Graphic Design and Visual Communication at ISIA Urbino and have collaborated with several design studios, publishing houses and cultural organisations, including Parco Studio, Studio Òbelo, Mercurio Studio, CactusDigitale, Skira and Corraini Edizioni. I co-founded Spazioe with Alice Machado, a research and design space where we develop workshops, participatory practices and visual projects. Today, I work as a freelance graphic designer and visual artist, across editorial projects, visual identities and a personal practice that continues to evolve.</p>
 </div>
@@ -72,19 +72,6 @@ I love aligning objects, but fortunately, chance always seems to get there first
 </body>
 <!--SCRIPT-->
 <script>
-    var toBeHighlighted = document.querySelectorAll(".red");
-    function highlightOn(){
-        document.getElementsByClassName("descript")[0].classList.add('noHighlight');
-        for (i=0; i<toBeHighlighted.length; i++){
-            toBeHighlighted[i].classList.add('highlight');
-        }
-    }
-    function highlightOff(){
-        document.getElementsByClassName("descript")[0].classList.remove('noHighlight');
-        for (i=0; i<toBeHighlighted.length; i++){
-            toBeHighlighted[i].classList.remove('highlight');
-        }
-    }
     function getRandom(min, max) {
       return Math.round(Math.random() * (max - min) + min);
     }
