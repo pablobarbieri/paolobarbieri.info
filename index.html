@@ -4,7 +4,7 @@
 <meta http-equiv="Content-Type" content="text/html" charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="stylesheet" href="https://www.w3schools.com/w3css/4/w3.css">
-<link rel="stylesheet" href="css/main.css?v=random1">
+<link rel="stylesheet" href="css/main.css?v=zoom2">
 <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
 <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
 <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png">
@@ -75,7 +75,9 @@ I love aligning objects, but fortunately, chance always seems to get there first
 <div id="credits" style="text-align: center; margin-top:40px">
     <p class="credits" style="font-size: 10px">Sviluppato da <a href="http://www.schlatterca.com" style="text-decoration: underline;">Carlo Schlatter</a></p>
 </div>
-</body>
+<dialog id="zoom" class="fade" aria-label="Enlarged image. Click anywhere or press Escape to close">
+  <img alt="" draggable="false">
+</dialog>
 <!--SCRIPT-->
 <script>
     function getRandom(min, max) {
@@ -90,18 +92,17 @@ I love aligning objects, but fortunately, chance always seems to get there first
         //SOSTITUIRE IL 2° NUMERO TRA PARENTESI
         //ES. SE LE IMMAGINI SONO 60: getRandom(1,230)
           var number = getRandom(1,230);
-          if((gif.includes(number))&&(!usedNumbers.includes(number))){
-            usedNumbers.push(number);
-            allImages += '<img src="img/'+number+'.gif'+'" alt="image">';
+          if (usedNumbers.includes(number)) {
+            i--;
+            continue;
           }
-          if((!gif.includes(number))&&(!usedNumbers.includes(number))){
-            usedNumbers.push(number);
-            allImages += '<img src="img/'+number+'.png'+'" alt="image">';
-          } else {
-            i = i-1;
-          }
+          usedNumbers.push(number);
+          const extension = gif.includes(number) ? 'gif' : 'png';
+          allImages += '<button type="button" aria-haspopup="dialog" aria-label="Enlarge image ' + (i+1) + '"><img src="img/' + number + '.' + extension + '" alt=""></button>';
         }
         $('#gallery').append(allImages);
     }
 </script>
+<script src="js/zoom.js"></script>
+</body>
 </html>

@@ -150,8 +150,8 @@ body{
   top: 50%;
   left: 50%;
   transform: translate(-50%, -50%);
-  width: 86px;
-  height: 86px;
+  width: 104px;
+  height: 104px;
   display: grid;
   place-items: center;
   margin: 0;
@@ -172,6 +172,18 @@ body{
   height: 100%;
 }
 
+#symbol {
+  touch-action: manipulation;
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+#symbol.pressed span, #symbol:active span {
+  transform: rotate(-45deg);
+}
+
 #symbol span {
   position: relative;
 }
@@ -190,10 +202,72 @@ body{
    column-gap:           0px;
 }
 
-#gallery img {
-  width: 100% !important;
-  height: auto !important;
+#gallery button {
+  display: block;
+  width: 100%;
+  break-inside: avoid;
+  background: none;
+  border: 0;
   padding: 5px;
+  margin: 0;
+  cursor: url("plus.svg") 16 16, zoom-in;
+}
+
+#gallery img {
+  display: block;
+  width: 100%;
+  height: auto;
+  cursor: inherit;
+}
+
+html:has(#zoom[open]) {
+  overflow: hidden;
+}
+
+#zoom {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  padding: 0;
+  margin: 0;
+  border: 0;
+  background: transparent;
+  cursor: url("minus.svg") 16 16, zoom-out;
+  overflow: hidden;
+  touch-action: pinch-zoom;
+}
+
+#zoom[open] {
+  display: grid;
+  place-items: center;
+}
+
+#zoom img {
+  display: block;
+  width: min(92vw, calc(88vh * var(--ratio)));
+  width: min(92vw, calc(88dvh * var(--ratio)));
+  height: auto;
+  cursor: inherit;
+}
+
+#zoom::backdrop {
+  background: rgba(255,255,255,.22);
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+  transition: all .32s ease;
+}
+
+#zoom.fade::backdrop {
+  background: transparent;
+  -webkit-backdrop-filter: blur(0);
+  backdrop-filter: blur(0);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #zoom::backdrop { transition: none; }
 }
 
 @media (max-width: 1200px) {
