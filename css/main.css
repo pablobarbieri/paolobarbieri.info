@@ -83,6 +83,12 @@ body{
   user-select: none; /* Standard */
 }
 
+.header .left,
+.header a,
+.header_mobile a {
+  color: #ff0000;
+}
+
 .header a{
   text-decoration: none;
 }
