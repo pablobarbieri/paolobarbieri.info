@@ -1,3 +1,6 @@
+---
+layout: null
+---
 <!DOCTYPE html>
 <html lang="en">
 <title>Paolo Barbieri</title>
@@ -14,7 +17,7 @@
 <meta name="theme-color" content="#ffffff">
 <script src="js/jquery-3.6.0.min.js"></script>
 <!--BODY-->
-<body onload="fillGallery()">
+<body>
 <button id="symbol" type="button" onclick="fillGallery()" aria-label="RANDOM — Shuffle gallery">
   <!-- AUTHENTIC Sans U+2022 -->
   <svg aria-hidden="true" viewBox="91 200 240 240" xmlns="http://www.w3.org/2000/svg">
@@ -71,7 +74,16 @@
 <p class="descript">I am a Visual Designer and Idea Producer.
 I love aligning objects, but fortunately, chance always seems to get there first! Over the years, I have taught at several design schools and institutions, including <a href="https://www.cfpbauer.it/" target="_blank" rel="noopener noreferrer">CFP Bauer</a>, <a href="https://www.ied.edu/milan" target="_blank" rel="noopener noreferrer">IED Milan</a>, <a href="https://scuola.mohole.it/" target="_blank" rel="noopener noreferrer">Scuola Mohole</a> and <a href="https://www.itsmachinalonati.it/" target="_blank" rel="noopener noreferrer">ITS Machina Lonati</a>. My work has been selected and recognised in different contexts, including the <a href="https://www.adi-design.org/adi-design-index.html" target="_blank" rel="noopener noreferrer">ADI Design Index</a>, <a href="https://debestverzorgdeboeken.nl/en/" target="_blank" rel="noopener noreferrer">Best Dutch Books</a>, <a href="https://autoridimmagini.it/" target="_blank" rel="noopener noreferrer">Autori di Immagini</a>, <a href="https://printclubtorino.it/it" target="_blank" rel="noopener noreferrer">Print Club Torino</a> and <a href="https://www.3x3mag.com/" target="_blank" rel="noopener noreferrer">3×3 New York</a>. I studied Graphic Design and Visual Communication at <a href="https://isiaurbino.net/" target="_blank" rel="noopener noreferrer">ISIA Urbino</a> and have collaborated with several design studios, publishing houses and cultural organisations, including <a href="https://frakas.design/" target="_blank" rel="noopener noreferrer">Frakas (Parco Studio)</a>, <a href="https://www.obelo.it/" target="_blank" rel="noopener noreferrer">Studio Òbelo</a>, <a href="https://www.mercuriostudio.com/" target="_blank" rel="noopener noreferrer">Mercurio Studio</a>, <a href="https://cactusdigitale.com/" target="_blank" rel="noopener noreferrer">CactusDigitale</a>, <a href="https://skira-arte.com/" target="_blank" rel="noopener noreferrer">Skira</a> and <a href="https://corraini.com/" target="_blank" rel="noopener noreferrer">Corraini Edizioni</a>. I co-founded <a href="https://www.spazioe.com/" target="_blank" rel="noopener noreferrer">Spazioe</a> with Alice Machado, a research and design space where we develop workshops, participatory practices and visual projects. Today, I work as a freelance graphic designer and visual artist, across editorial projects, visual identities and a personal practice that continues to evolve.</p>
 </div>
-<section id="gallery"></section>
+<section id="gallery">
+  {% assign formats = ".png,.gif,.jpg,.jpeg,.webp,.avif,.svg,.apng" | split: "," %}
+  {% for file in site.static_files %}
+    {% assign folder = file.path | slice: 0, 5 %}
+    {% assign ext = file.extname | downcase %}
+    {% if folder == "/img/" and formats contains ext %}
+      <button type="button" aria-haspopup="dialog" aria-label="Enlarge image {{ forloop.index }}"><img src="{{ file.path | relative_url | escape }}" alt="" decoding="async"></button>
+    {% endif %}
+  {% endfor %}
+</section>
 <div id="credits" style="text-align: center; margin-top:40px">
     <p class="credits" style="font-size: 10px">Sviluppato da <a href="http://www.schlatterca.com" style="text-decoration: underline;">Carlo Schlatter</a></p>
 </div>
@@ -80,37 +92,30 @@ I love aligning objects, but fortunately, chance always seems to get there first
 </dialog>
 <!--SCRIPT-->
 <script>
+    const galleryGrid = document.getElementById('gallery');
+
+    // Keep the entire published collection, including files with the same base name.
     function fillGallery() {
-      const gallery = document.getElementById('gallery');
-      const pool = Array.from({ length: 230 }, (_, i) => i + 1);
-      const missing = new Set([221, 222, 223, 225, 226, 227, 228, 229, 230]);
-      const available = pool.filter(id => !missing.has(id));
-      gallery.replaceChildren();
-
-      function loadNext(img) {
-        if (!img.isConnected) return;
-        if (!available.length) {
-          img.parentElement.remove();
-          return;
-        }
-        const index = Math.floor(Math.random() * available.length);
-        const [id] = available.splice(index, 1);
-        img.src = 'img/' + id + (id <= 24 ? '.gif' : '.png');
+      const items = Array.from(galleryGrid.children);
+      for (let i = items.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [items[i], items[j]] = [items[j], items[i]];
       }
-
-      for (let i = 1; i <= 90; i++) {
-        const button = document.createElement('button');
-        button.type = 'button';
-        button.setAttribute('aria-haspopup', 'dialog');
-        button.setAttribute('aria-label', 'Enlarge image ' + i);
-        const img = new Image();
-        img.alt = '';
-        img.onerror = () => loadNext(img);
-        button.append(img);
-        gallery.append(button);
-        loadNext(img);
-      }
+      items.forEach((button, index) => {
+        button.setAttribute('aria-label', 'Enlarge image ' + (index + 1));
+      });
+      galleryGrid.replaceChildren(...items);
     }
+
+    function hideBrokenImage(img) {
+      const button = img.closest('button');
+      if (button) button.remove();
+    }
+    galleryGrid.addEventListener('error', event => hideBrokenImage(event.target), true);
+    galleryGrid.querySelectorAll('img').forEach(img => {
+      if (img.complete && !img.naturalWidth) hideBrokenImage(img);
+    });
+    fillGallery();
 </script>
 <script src="js/zoom.js"></script>
 </body>

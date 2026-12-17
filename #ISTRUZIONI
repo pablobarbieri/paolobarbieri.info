@@ -1,19 +1,13 @@
-L'unico file da modificare per aggiornare il sito è "index.html".
-Lo si può aggiornare direttamente da GitHub, aprendolo e cliccando sulla matita ("edit this file").
-Una volta modificato, premere il bottone verde "commit changes" in fondo.
-
+Per modificare il testo della home, aprire index.html su GitHub e usare la matita. Conservare le prime tre righe del file per la generazione della galleria.
 
 Per caricare nuove immagini:
-  — inserirle nella cartella "img" in formato .png o .gif, facendo attenzione a seguire la numerazione
-  — aggiornare index.html alla riga 99
-  — se ad es. si carica l'immagine "54.png", aggiornare la riga 98 sostituendo 53 con 54
-  
-  — per caricare una .gif, aggiornare anche la riga 95 per includere il numero della gif
-  — se ad es. si carica "55.gif", la riga diventa: const gif = [1,2,3,4,5,6,7,8,9,55];
-
+  — Aggiungere i file nella cartella img su GitHub, nel ramo main, e confermare con Commit changes.
+  — Formati supportati: PNG, GIF, JPG, JPEG, WebP, AVIF, SVG e APNG. Usare nomi univoci, senza un punto o trattino basso iniziale.
+  — GitHub Pages crea la galleria automaticamente a ogni pubblicazione. Non occorre numerare le immagini o aggiornare index.html.
+  — RANDOM cambia l'ordine di tutta la galleria.
 
 Per modificare il testo scorrevole a sinistra:
-  — aggiornare i testi dalla riga 22 alla 29
+  — cercare MODIFICA TESTO SCORREVOLE in index.html
 
 
 Per caricare/aggiornare il portfolio:
