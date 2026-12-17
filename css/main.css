@@ -67,6 +67,10 @@ body{
   }
 }
 
+.header, .header_mobile {
+  border-block-end: 1px solid black;
+}
+
 .header {
   font-size: 18px;
   line-height: 0.8em;
