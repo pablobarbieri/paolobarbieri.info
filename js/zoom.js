@@ -1,15 +1,69 @@
 (() => {
   const random = document.getElementById('symbol');
+  let press = null;
+  let position = null;
+  let ignoreClick = false;
+
+  function place(x, y) {
+    const { width, height } = random.getBoundingClientRect();
+    const clamp = (center, size, limit) =>
+      Math.max(size / 2, Math.min(center, limit - size / 2));
+    position = {
+      x: clamp(x, width, document.documentElement.clientWidth),
+      y: clamp(y, height, window.innerHeight)
+    };
+    random.style.left = position.x + 'px';
+    random.style.top = position.y + 'px';
+  }
+
   random.addEventListener('pointerdown', event => {
-    if (!event.isPrimary || event.button !== 0) return;
-    random.setPointerCapture(event.pointerId);
+    if (press || !event.isPrimary || event.button !== 0) return;
+    const rect = random.getBoundingClientRect();
+    ignoreClick = false;
+    press = {
+      id: event.pointerId,
+      startX: event.clientX, startY: event.clientY,
+      x: rect.left + rect.width / 2, y: rect.top + rect.height / 2
+    };
+    random.setPointerCapture(press.id);
     random.classList.add('pressed');
   });
-  const release = () => random.classList.remove('pressed');
+
+  function move(event) {
+    if (!press || event.pointerId !== press.id) return;
+    const dx = event.clientX - press.startX;
+    const dy = event.clientY - press.startY;
+    // Allow a slight movement when tapping, even on a touch screen.
+    if (!ignoreClick && Math.hypot(dx, dy) < 5) return;
+    ignoreClick = true;
+    random.classList.add('dragging');
+    place(press.x + dx, press.y + dy);
+  }
+
+  function release(event) {
+    if (!press || (event.type !== 'blur' && event.pointerId !== press.id)) return;
+    if (event.type === 'pointerup') move(event);
+    else ignoreClick = true;
+    press = null;
+    random.classList.remove('pressed', 'dragging');
+  }
+
+  random.addEventListener('pointermove', move);
   for (const name of ['pointerup', 'pointercancel', 'lostpointercapture']) {
     random.addEventListener(name, release);
   }
   window.addEventListener('blur', release);
+  window.addEventListener('resize', () => {
+    if (position) place(position.x, position.y);
+  });
+  random.addEventListener('click', event => {
+    // Browsers can dispatch a click after a captured drag. Keep keyboard activation.
+    if (ignoreClick && event.detail !== 0) {
+      event.preventDefault();
+      return;
+    }
+    fillGallery();
+  });
 
   const gallery = document.getElementById('gallery');
   const dialog = document.getElementById('zoom');

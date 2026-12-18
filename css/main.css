@@ -180,8 +180,12 @@ body{
   height: 100%;
 }
 
+#symbol.dragging {
+  cursor: grabbing;
+}
+
 #symbol {
-  touch-action: manipulation;
+  touch-action: none;
   -webkit-touch-callout: none;
   -webkit-user-select: none;
   user-select: none;
