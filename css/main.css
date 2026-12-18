@@ -67,7 +67,7 @@ body{
   }
 }
 
-.header, .header_mobile {
+.header {
   border-block-end: 1px solid black;
 }
 
@@ -86,8 +86,7 @@ body{
 }
 
 .header .left,
-.header a,
-.header_mobile a {
+.header a {
   color: #000;
 }
 
@@ -95,25 +94,13 @@ body{
   text-decoration: none;
 }
 
-.header_mobile{
-  display: none;
-}
-
-.right_mobile{
-  display: none;
-}
-
-.header_mobile a{
-  text-decoration: none;
-  width: 30vw;
-}
-
 .left {
   float: left;
 }
 
 .right {
-  float: right;
+  display: flex;
+  gap: 0.9em;
 }
 
 .descript {
@@ -328,32 +315,7 @@ html:has(#zoom[open]) {
   .header, #symbol {
     font-size: 16px;
   }
-  .right{
-    display: none;
-  }
-  .header_mobile{
-    display: block;
-    bottom: 0;
-    font-size: 16px;
-    line-height: 0.8em;
-    position: fixed;
-    margin-bottom: 15px;
-    text-align: right;
-
-    width: calc(100vw - 40px);
-
-    -webkit-user-select: none; /* Safari */        
-    -moz-user-select: none; /* Firefox */
-    -ms-user-select: none; /* IE10+/Edge */
-    user-select: none; /* Standard */
-  }
-  .right_mobile{
-    display: flex;
-    align-content: space-between;
-    justify-content: center;
-    width: calc(100vw - 40px);
-  }
-  .credits{
-    margin-bottom: 60px;
+  .right {
+    gap: 1em;
   }
 }
