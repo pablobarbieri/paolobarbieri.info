@@ -1,8 +1,11 @@
 (() => {
   const random = document.getElementById('symbol');
-  let press = null;
+  const HOLD_MS = 400;
+  const TOUCH_SLOP = 5;
+  const MOUSE_SLOP = 5;
   let position = null;
-  let ignoreClick = false;
+  let gesture = null;
+  let allowClick = false;
 
   function place(x, y) {
     const { width, height } = random.getBoundingClientRect();
@@ -16,115 +19,114 @@
     random.style.top = position.y + 'px';
   }
 
-  // Touch scrolling stays native unless a stationary hold starts a drag.
-  let touch = null;
-  let holdTimer;
+  function begin(kind, id, point) {
+    const rect = random.getBoundingClientRect();
+    allowClick = false;
+    gesture = {
+      kind, id, phase: 'pending', startY: window.scrollY,
+      left: point.clientX, top: point.clientY,
+      x: rect.left + rect.width / 2, y: rect.top + rect.height / 2
+    };
+    random.classList.add('pressed');
+  }
 
-  function stopTouch(cancelled) {
-    if (!touch) return;
-    clearTimeout(holdTimer);
-    ignoreClick = cancelled || touch.dragging;
-    touch = null;
+  function finish(tap = false) {
+    if (!gesture) return;
+    clearTimeout(gesture.timer);
+    allowClick = tap && gesture.phase === 'pending';
+    gesture = null;
     random.classList.remove('pressed', 'dragging');
   }
 
+  function distance(point) {
+    return Math.hypot(point.clientX - gesture.left, point.clientY - gesture.top);
+  }
+
+  function drag(point) {
+    gesture.phase = 'dragging';
+    random.classList.add('dragging');
+    place(gesture.x + point.clientX - gesture.left, gesture.y + point.clientY - gesture.top);
+  }
+
+  // A swipe belongs to the page for the whole gesture. Only a stationary
+  // hold can claim touch movement, before native scrolling starts.
   random.addEventListener('touchstart', event => {
-    if (event.touches.length !== 1 || press) {
-      stopTouch(true);
-      return;
-    }
+    if (gesture || event.touches.length !== 1) return finish();
     const point = event.touches[0];
-    const rect = random.getBoundingClientRect();
-    ignoreClick = false;
-    touch = {
-      id: point.identifier, startX: point.clientX, startY: point.clientY,
-      x: rect.left + rect.width / 2, y: rect.top + rect.height / 2,
-      dragging: false
-    };
-    random.classList.add('pressed');
-    holdTimer = setTimeout(() => {
-      touch.dragging = true;
+    begin('touch', point.identifier, point);
+    gesture.timer = setTimeout(() => {
+      if (window.scrollY !== gesture.startY) return finish();
+      gesture.phase = 'armed';
       random.classList.add('dragging');
-    }, 250);
+    }, HOLD_MS);
   }, { passive: true });
 
+  document.addEventListener('touchstart', event => {
+    if (gesture && event.touches.length > 1) finish();
+  }, { passive: true, capture: true });
+
   random.addEventListener('touchmove', event => {
-    if (!touch) return;
+    if (gesture?.kind !== 'touch') return;
     const point = event.touches[0];
-    if (event.touches.length !== 1 || point.identifier !== touch.id || !event.cancelable) {
-      stopTouch(true);
-      return;
-    }
-    const dx = point.clientX - touch.startX;
-    const dy = point.clientY - touch.startY;
-    if (!touch.dragging) {
-      if (Math.hypot(dx, dy) >= 6) stopTouch(true);
+    if (event.touches.length !== 1 || point.identifier !== gesture.id ||
+        !event.cancelable || window.scrollY !== gesture.startY) return finish();
+    if (gesture.phase === 'pending') {
+      if (distance(point) >= TOUCH_SLOP) finish();
       return;
     }
     event.preventDefault();
-    place(touch.x + dx, touch.y + dy);
+    if (gesture.phase === 'dragging' || distance(point) >= TOUCH_SLOP) drag(point);
   }, { passive: false });
 
   random.addEventListener('touchend', event => {
-    if (!touch) return;
+    if (gesture?.kind !== 'touch') return;
     const point = event.changedTouches[0];
-    const moved = Math.hypot(point.clientX - touch.startX, point.clientY - touch.startY) >= 6;
-    if ((moved || touch.dragging) && event.cancelable) event.preventDefault();
-    stopTouch(moved);
+    const tap = gesture.phase === 'pending' && point.identifier === gesture.id &&
+      distance(point) < TOUCH_SLOP && window.scrollY === gesture.startY;
+    if (!tap && event.cancelable) event.preventDefault();
+    finish(tap);
   }, { passive: false });
-  random.addEventListener('touchcancel', () => stopTouch(true));
-  window.addEventListener('blur', () => stopTouch(true));
+  random.addEventListener('touchcancel', () => finish());
   random.addEventListener('contextmenu', event => {
-    if (touch) event.preventDefault();
+    if (gesture?.kind === 'touch') event.preventDefault();
   });
 
+  // Mouse dragging has no delay. Never handle a touch a second time.
   random.addEventListener('pointerdown', event => {
-    if (event.pointerType === 'touch' || touch) return;
-    if (press || !event.isPrimary || event.button !== 0) return;
-    const rect = random.getBoundingClientRect();
-    ignoreClick = false;
-    press = {
-      id: event.pointerId,
-      startX: event.clientX, startY: event.clientY,
-      x: rect.left + rect.width / 2, y: rect.top + rect.height / 2
-    };
-    random.setPointerCapture(press.id);
-    random.classList.add('pressed');
+    if (event.pointerType === 'touch' || gesture || !event.isPrimary || event.button !== 0) return;
+    begin('pointer', event.pointerId, event);
+    random.setPointerCapture(event.pointerId);
   });
-
-  function move(event) {
-    if (!press || event.pointerId !== press.id) return;
-    const dx = event.clientX - press.startX;
-    const dy = event.clientY - press.startY;
-    // Allow a slight movement when tapping, with a mouse.
-    if (!ignoreClick && Math.hypot(dx, dy) < 5) return;
-    ignoreClick = true;
-    random.classList.add('dragging');
-    place(press.x + dx, press.y + dy);
+  function pointerMove(event) {
+    if (gesture?.kind !== 'pointer' || gesture.id !== event.pointerId) return;
+    if (gesture.phase === 'dragging' || distance(event) >= MOUSE_SLOP) drag(event);
+  }
+  random.addEventListener('pointermove', pointerMove);
+  random.addEventListener('pointerup', event => {
+    if (gesture?.kind !== 'pointer' || gesture.id !== event.pointerId) return;
+    pointerMove(event);
+    finish(true);
+  });
+  for (const name of ['pointercancel', 'lostpointercapture']) {
+    random.addEventListener(name, event => {
+      if (gesture?.kind === 'pointer' && gesture.id === event.pointerId) finish();
+    });
   }
 
-  function release(event) {
-    if (!press || (event.type !== 'blur' && event.pointerId !== press.id)) return;
-    if (event.type === 'pointerup') move(event);
-    else ignoreClick = true;
-    press = null;
-    random.classList.remove('pressed', 'dragging');
-  }
-
-  random.addEventListener('pointermove', move);
-  for (const name of ['pointerup', 'pointercancel', 'lostpointercapture']) {
-    random.addEventListener(name, release);
-  }
-  window.addEventListener('blur', release);
+  window.addEventListener('scroll', () => {
+    if (gesture && window.scrollY !== gesture.startY) finish();
+  }, { passive: true });
+  window.addEventListener('blur', () => finish());
   window.addEventListener('resize', () => {
     if (position) place(position.x, position.y);
   });
   random.addEventListener('click', event => {
-    // Browsers can dispatch a click after a captured drag. Keep keyboard activation.
-    if (ignoreClick && event.detail !== 0) {
+    // A native click can follow a drag. Only allow a confirmed tap or keyboard activation.
+    if (!allowClick && event.detail !== 0) {
       event.preventDefault();
       return;
     }
+    allowClick = false;
     fillGallery();
   });
 
