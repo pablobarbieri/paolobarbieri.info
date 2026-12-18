@@ -188,10 +188,6 @@ body{
   -webkit-tap-highlight-color: transparent;
 }
 
-#symbol.pressed span {
-  transform: rotate(-45deg);
-}
-
 #symbol span {
   position: relative;
 }

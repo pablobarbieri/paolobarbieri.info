@@ -27,7 +27,6 @@
       left: point.clientX, top: point.clientY,
       x: rect.left + rect.width / 2, y: rect.top + rect.height / 2
     };
-    random.classList.add('pressed');
   }
 
   function finish(tap = false) {
@@ -35,7 +34,7 @@
     clearTimeout(gesture.timer);
     allowClick = tap && gesture.phase === 'pending';
     gesture = null;
-    random.classList.remove('pressed', 'dragging');
+    random.classList.remove('dragging');
   }
 
   function distance(point) {
