@@ -16,7 +16,70 @@
     random.style.top = position.y + 'px';
   }
 
+  // Touch scrolling stays native unless a stationary hold starts a drag.
+  let touch = null;
+  let holdTimer;
+
+  function stopTouch(cancelled) {
+    if (!touch) return;
+    clearTimeout(holdTimer);
+    ignoreClick = cancelled || touch.dragging;
+    touch = null;
+    random.classList.remove('pressed', 'dragging');
+  }
+
+  random.addEventListener('touchstart', event => {
+    if (event.touches.length !== 1 || press) {
+      stopTouch(true);
+      return;
+    }
+    const point = event.touches[0];
+    const rect = random.getBoundingClientRect();
+    ignoreClick = false;
+    touch = {
+      id: point.identifier, startX: point.clientX, startY: point.clientY,
+      x: rect.left + rect.width / 2, y: rect.top + rect.height / 2,
+      dragging: false
+    };
+    random.classList.add('pressed');
+    holdTimer = setTimeout(() => {
+      touch.dragging = true;
+      random.classList.add('dragging');
+    }, 250);
+  }, { passive: true });
+
+  random.addEventListener('touchmove', event => {
+    if (!touch) return;
+    const point = event.touches[0];
+    if (event.touches.length !== 1 || point.identifier !== touch.id || !event.cancelable) {
+      stopTouch(true);
+      return;
+    }
+    const dx = point.clientX - touch.startX;
+    const dy = point.clientY - touch.startY;
+    if (!touch.dragging) {
+      if (Math.hypot(dx, dy) >= 6) stopTouch(true);
+      return;
+    }
+    event.preventDefault();
+    place(touch.x + dx, touch.y + dy);
+  }, { passive: false });
+
+  random.addEventListener('touchend', event => {
+    if (!touch) return;
+    const point = event.changedTouches[0];
+    const moved = Math.hypot(point.clientX - touch.startX, point.clientY - touch.startY) >= 6;
+    if ((moved || touch.dragging) && event.cancelable) event.preventDefault();
+    stopTouch(moved);
+  }, { passive: false });
+  random.addEventListener('touchcancel', () => stopTouch(true));
+  window.addEventListener('blur', () => stopTouch(true));
+  random.addEventListener('contextmenu', event => {
+    if (touch) event.preventDefault();
+  });
+
   random.addEventListener('pointerdown', event => {
+    if (event.pointerType === 'touch' || touch) return;
     if (press || !event.isPrimary || event.button !== 0) return;
     const rect = random.getBoundingClientRect();
     ignoreClick = false;
@@ -33,7 +96,7 @@
     if (!press || event.pointerId !== press.id) return;
     const dx = event.clientX - press.startX;
     const dy = event.clientY - press.startY;
-    // Allow a slight movement when tapping, even on a touch screen.
+    // Allow a slight movement when tapping, with a mouse.
     if (!ignoreClick && Math.hypot(dx, dy) < 5) return;
     ignoreClick = true;
     random.classList.add('dragging');
