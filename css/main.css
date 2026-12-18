@@ -321,8 +321,12 @@ html:has(#zoom[open]) {
   .descript {
     margin-top: calc(1em + 6px);
   }
-  .header{
-    font-size: 16px;
+  .header, #symbol {
+    font-size: 18px;
+  }
+  #symbol {
+    width: 6.5em;
+    height: 6.5em;
   }
   .right{
     display: none;
