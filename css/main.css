@@ -158,8 +158,8 @@ body{
   top: 50%;
   left: 50%;
   transform: translate(-50%, -50%);
-  width: 104px;
-  height: 104px;
+  width: 6.5em;
+  height: 6.5em;
   display: grid;
   place-items: center;
   margin: 0;
@@ -169,7 +169,7 @@ body{
   background: transparent;
   cursor: pointer;
   color: white;
-  font: 12pt/1 "AUTHENTIC Sans", sans-serif;
+  font: 18px/1 "AUTHENTIC Sans", sans-serif;
   appearance: none;
 }
 
@@ -322,11 +322,7 @@ html:has(#zoom[open]) {
     margin-top: calc(1em + 6px);
   }
   .header, #symbol {
-    font-size: 18px;
-  }
-  #symbol {
-    width: 6.5em;
-    height: 6.5em;
+    font-size: 16px;
   }
   .right{
     display: none;
